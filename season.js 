@@ -9,28 +9,18 @@
   /* ---------- 1. DETECT SEASON ---------- */
 
   function getSeason() {
-    // Manual override via URL: ?season=christmas / halloween / valentine / independence / newyear / none
     const params = new URLSearchParams(window.location.search);
     const manual = params.get('season');
     if (manual) return manual.toLowerCase();
 
     const now = new Date();
-    const m = now.getMonth() + 1; // 1-12
+    const m = now.getMonth() + 1;
     const d = now.getDate();
 
-    // Christmas: Dec 1 - Dec 31
     if (m === 12) return 'christmas';
-
-    // New Year: Dec 28 - Jan 5
     if ((m === 12 && d >= 28) || (m === 1 && d <= 5)) return 'newyear';
-
-    // Valentine's: Feb 7 - Feb 14
     if (m === 2 && d >= 7 && d <= 14) return 'valentine';
-
-    // Independence Day: Aug 1 - Aug 15
     if (m === 8 && d >= 1 && d <= 15) return 'independence';
-
-    // Halloween: Oct 20 - Oct 31
     if (m === 10 && d >= 20) return 'halloween';
 
     return 'none';
@@ -62,54 +52,7 @@
   resize();
   window.addEventListener('resize', resize);
 
-  /* ---------- 3. PARTICLE CONFIG PER SEASON ---------- */
-
-  const CONFIG = {
-    christmas: {
-      count: 80,
-      draw: drawSnow,
-      create: createSnow
-    },
-    halloween: {
-      count: 25,
-      draw: drawBats,
-      create: createBat
-    },
-    valentine: {
-      count: 40,
-      draw: drawHearts,
-      create: createHeart
-    },
-    independence: {
-      count: 70,
-      draw: drawTricolor,
-      create: createTricolor
-    },
-    newyear: {
-      count: 100,
-      draw: drawConfetti,
-      create: createConfetti
-    }
-  };
-
-  const cfg = CONFIG[SEASON];
-  if (!cfg) return;
-
-  const particles = [];
-  for (let i = 0; i < cfg.count; i++) {
-    particles.push(cfg.create());
-  }
-
-  function loop() {
-    ctx.clearRect(0, 0, W, H);
-    for (let i = 0; i < particles.length; i++) {
-      cfg.draw(ctx, particles[i], W, H);
-    }
-    requestAnimationFrame(loop);
-  }
-  loop();
-
-  /* ---------- 4. PARTICLE FACTORIES ---------- */
+  /* ---------- 3. PARTICLE FACTORIES ---------- */
 
   // ❄️ SNOWFLAKE
   function createSnow() {
@@ -157,26 +100,23 @@
     };
   }
   function drawBats(c, b, W, H) {
-    const wing = Math.sin(b.phase) * 0.5 + 0.5; // 0..1 wing flap
+    const wing = Math.sin(b.phase) * 0.5 + 0.5;
     c.save();
     c.translate(b.x, b.y);
     c.fillStyle = 'rgba(20,0,30,' + b.o + ')';
     c.shadowColor = 'rgba(255,120,0,0.6)';
     c.shadowBlur = 8;
 
-    // body
     c.beginPath();
     c.arc(0, 0, b.size * 0.25, 0, Math.PI * 2);
     c.fill();
 
-    // left wing
     c.beginPath();
     c.moveTo(0, 0);
     c.quadraticCurveTo(-b.size, -b.size * (0.4 + wing), -b.size * 1.6, 0);
     c.quadraticCurveTo(-b.size, b.size * 0.4, 0, b.size * 0.2);
     c.fill();
 
-    // right wing
     c.beginPath();
     c.moveTo(0, 0);
     c.quadraticCurveTo(b.size, -b.size * (0.4 + wing), b.size * 1.6, 0);
@@ -270,7 +210,7 @@
     }
   }
 
-  // 🎆 CONFETTI (New Year)
+  // 🎆 CONFETTI
   function createConfetti() {
     const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#FFFFFF', '#FF69B4', '#9B6BFF'];
     return {
@@ -306,5 +246,53 @@
       p.x = Math.random() * W;
     }
   }
+
+  /* ---------- 4. PARTICLE CONFIG PER SEASON ---------- */
+
+  const CONFIG = {
+    christmas: {
+      count: 80,
+      draw: drawSnow,
+      create: createSnow
+    },
+    halloween: {
+      count: 25,
+      draw: drawBats,
+      create: createBat
+    },
+    valentine: {
+      count: 40,
+      draw: drawHearts,
+      create: createHeart
+    },
+    independence: {
+      count: 70,
+      draw: drawTricolor,
+      create: createTricolor
+    },
+    newyear: {
+      count: 100,
+      draw: drawConfetti,
+      create: createConfetti
+    }
+  };
+
+  const cfg = CONFIG[SEASON];
+  if (!cfg) return;
+
+  const particles = [];
+  for (let i = 0; i < cfg.count; i++) {
+    particles.push(cfg.create());
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < particles.length; i++) {
+      cfg.draw(ctx, particles[i], W, H);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  loop();
 
 })();
