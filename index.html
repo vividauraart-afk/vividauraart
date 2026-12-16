@@ -47,20 +47,13 @@ background:#000;color:#fff;font-family:'Inter',sans-serif;min-height:100vh;
 display:flex;flex-direction:column;align-items:center;padding:20px 15px;overflow-x:hidden
 }
 
-/* Normal Aura Background */
+/* ORIGINAL BLACK AURA BACKGROUND (UNCHANGED) */
 body::before{
 content:'';position:fixed;inset:0;
 background:radial-gradient(ellipse at top,#1a1025 0%,#000 60%);z-index:-1
 }
 
-/* CHRISTMAS THEME OVERRIDE - GREEN & RED GLOW */
-body.season-christmas::before{
-background:
-radial-gradient(ellipse at top,#132a1a 0%,#000 65%),
-radial-gradient(ellipse at bottom right,#3a0d0d 0%,transparent 55%),
-radial-gradient(ellipse at bottom left,#0d2a1a 0%,transparent 50%);
-}
-
+/* CHRISTMAS THEME SUBTLE GLOW (kept minimal) */
 body.season-christmas .banner{
 border:1px solid rgba(255,255,255,0.25);
 box-shadow:0 0 20px rgba(200,230,255,0.25),0 0 35px rgba(255,80,80,0.15);
