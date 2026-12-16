@@ -391,6 +391,25 @@ text-align:center;
 min-height:22px
 }
 
+/* DAILY QUOTE - NEW */
+
+.daily-quote{
+margin-top:12px;
+padding:8px 15px;
+font-family:'Cinzel',serif;
+font-size:13px;
+font-style:italic;
+letter-spacing:0.5px;
+color:#e8c36a;
+text-align:center;
+opacity:0.85;
+text-shadow:0 0 10px rgba(232,195,106,0.45);
+max-width:380px;
+line-height:1.4;
+min-height:20px;
+transition:opacity 0.5s ease
+}
+
 /* SUPPORT VIVID AURA ART */
 
 .support-button{
@@ -717,6 +736,9 @@ r="5"
 
 <div class="tagline" id="innerType"></div>
 
+<!-- DAILY QUOTE - NEW -->
+<div class="daily-quote" id="dailyQuote"></div>
+
 <a href="support.html" class="support-button" aria-label="Support VividAuraArt" title="Support VividAuraArt">
 Support VividAuraArt <span class="support-arrow">➜</span>
 </a>
@@ -816,6 +838,42 @@ setTimeout(typeInner,85);
 }
 
 setTimeout(typeInner,3000);
+
+/* DAILY QUOTE - NEW */
+
+const quotes = [
+  '"Art is the soul made visible."',
+  '"Imagine. Create. Inspire."',
+  '"Every stroke tells a story."',
+  '"ഭാവനയിൽ നിന്ന് യാഥാർത്ഥ്യത്തിലേക്ക്..."',
+  '"വർണ്ണങ്ങളിലൂടെ ഒരു ലോകം..."',
+  '"Creativity is intelligence having fun."',
+  '"Art speaks where words are unable to explain."',
+  '"നിങ്ങളുടെ സ്വപ്നങ്ങൾക്ക് നിറം നൽകുക."',
+  '"From our imagination to yours."',
+  '"Aura of art, a world of wonder."'
+];
+
+function showDailyQuote(){
+
+const el = document.getElementById('dailyQuote');
+
+if(!el) return;
+
+const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+
+el.style.opacity = 0;
+
+setTimeout(function(){
+el.textContent = randomQuote;
+el.style.opacity = 0.85;
+}, 300);
+
+}
+
+window.addEventListener('load', function(){
+setTimeout(showDailyQuote, 1000);
+});
 
 function harperVibe(el){
 
