@@ -1,0 +1,310 @@
+/* ============================================
+   VIVID AURA ART - SEASON EFFECT ENGINE
+   Auto-detects date and applies seasonal effects
+   Manual override: add ?season=christmas to URL
+   ============================================ */
+
+(function () {
+
+  /* ---------- 1. DETECT SEASON ---------- */
+
+  function getSeason() {
+    // Manual override via URL: ?season=christmas / halloween / valentine / independence / newyear / none
+    const params = new URLSearchParams(window.location.search);
+    const manual = params.get('season');
+    if (manual) return manual.toLowerCase();
+
+    const now = new Date();
+    const m = now.getMonth() + 1; // 1-12
+    const d = now.getDate();
+
+    // Christmas: Dec 1 - Dec 31
+    if (m === 12) return 'christmas';
+
+    // New Year: Dec 28 - Jan 5
+    if ((m === 12 && d >= 28) || (m === 1 && d <= 5)) return 'newyear';
+
+    // Valentine's: Feb 7 - Feb 14
+    if (m === 2 && d >= 7 && d <= 14) return 'valentine';
+
+    // Independence Day: Aug 1 - Aug 15
+    if (m === 8 && d >= 1 && d <= 15) return 'independence';
+
+    // Halloween: Oct 20 - Oct 31
+    if (m === 10 && d >= 20) return 'halloween';
+
+    return 'none';
+  }
+
+  const SEASON = getSeason();
+  if (SEASON === 'none') return;
+
+  document.body.classList.add('season-' + SEASON);
+
+  /* ---------- 2. CANVAS SETUP ---------- */
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'seasonCanvas';
+  canvas.style.cssText =
+    'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998;';
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ---------- 3. PARTICLE CONFIG PER SEASON ---------- */
+
+  const CONFIG = {
+    christmas: {
+      count: 80,
+      draw: drawSnow,
+      create: createSnow
+    },
+    halloween: {
+      count: 25,
+      draw: drawBats,
+      create: createBat
+    },
+    valentine: {
+      count: 40,
+      draw: drawHearts,
+      create: createHeart
+    },
+    independence: {
+      count: 70,
+      draw: drawTricolor,
+      create: createTricolor
+    },
+    newyear: {
+      count: 100,
+      draw: drawConfetti,
+      create: createConfetti
+    }
+  };
+
+  const cfg = CONFIG[SEASON];
+  if (!cfg) return;
+
+  const particles = [];
+  for (let i = 0; i < cfg.count; i++) {
+    particles.push(cfg.create());
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < particles.length; i++) {
+      cfg.draw(ctx, particles[i], W, H);
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ---------- 4. PARTICLE FACTORIES ---------- */
+
+  // ❄️ SNOWFLAKE
+  function createSnow() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H - H,
+      r: Math.random() * 2.5 + 1,
+      vy: Math.random() * 1.2 + 0.4,
+      vx: Math.random() * 0.8 - 0.4,
+      o: Math.random() * 0.5 + 0.4,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+  function drawSnow(c, f, W, H) {
+    c.beginPath();
+    c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,255,255,' + f.o + ')';
+    c.shadowColor = 'rgba(200,230,255,0.8)';
+    c.shadowBlur = 6;
+    c.fill();
+    c.shadowBlur = 0;
+
+    f.y += f.vy;
+    f.x += f.vx + Math.sin(f.phase) * 0.3;
+    f.phase += 0.01;
+
+    if (f.y > H + 10) {
+      f.y = -10;
+      f.x = Math.random() * W;
+    }
+    if (f.x > W + 10) f.x = -10;
+    if (f.x < -10) f.x = W + 10;
+  }
+
+  // 🦇 BAT
+  function createBat() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: Math.random() * 8 + 6,
+      vx: (Math.random() * 1.5 + 0.5) * (Math.random() < 0.5 ? 1 : -1),
+      vy: Math.random() * 0.6 - 0.3,
+      phase: Math.random() * Math.PI * 2,
+      o: Math.random() * 0.5 + 0.4
+    };
+  }
+  function drawBats(c, b, W, H) {
+    const wing = Math.sin(b.phase) * 0.5 + 0.5; // 0..1 wing flap
+    c.save();
+    c.translate(b.x, b.y);
+    c.fillStyle = 'rgba(20,0,30,' + b.o + ')';
+    c.shadowColor = 'rgba(255,120,0,0.6)';
+    c.shadowBlur = 8;
+
+    // body
+    c.beginPath();
+    c.arc(0, 0, b.size * 0.25, 0, Math.PI * 2);
+    c.fill();
+
+    // left wing
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(-b.size, -b.size * (0.4 + wing), -b.size * 1.6, 0);
+    c.quadraticCurveTo(-b.size, b.size * 0.4, 0, b.size * 0.2);
+    c.fill();
+
+    // right wing
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(b.size, -b.size * (0.4 + wing), b.size * 1.6, 0);
+    c.quadraticCurveTo(b.size, b.size * 0.4, 0, b.size * 0.2);
+    c.fill();
+
+    c.restore();
+
+    b.x += b.vx;
+    b.y += b.vy + Math.sin(b.phase) * 0.5;
+    b.phase += 0.15;
+
+    if (b.x < -40) b.x = W + 40;
+    if (b.x > W + 40) b.x = -40;
+    if (b.y < -40) b.y = H + 40;
+    if (b.y > H + 40) b.y = -40;
+  }
+
+  // ❤️ HEART
+  function createHeart() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: Math.random() * 8 + 5,
+      vy: -(Math.random() * 1.0 + 0.4),
+      vx: Math.random() * 0.6 - 0.3,
+      phase: Math.random() * Math.PI * 2,
+      o: Math.random() * 0.5 + 0.4
+    };
+  }
+  function drawHearts(c, h, W, H) {
+    c.save();
+    c.translate(h.x, h.y);
+    c.rotate(Math.sin(h.phase) * 0.2);
+    c.fillStyle = 'rgba(255,60,100,' + h.o + ')';
+    c.shadowColor = 'rgba(255,80,120,0.8)';
+    c.shadowBlur = 10;
+
+    const s = h.size;
+    c.beginPath();
+    c.moveTo(0, s * 0.3);
+    c.bezierCurveTo(0, 0, -s, 0, -s, s * 0.5);
+    c.bezierCurveTo(-s, s, 0, s * 1.2, 0, s * 1.6);
+    c.bezierCurveTo(0, s * 1.2, s, s, s, s * 0.5);
+    c.bezierCurveTo(s, 0, 0, 0, 0, s * 0.3);
+    c.fill();
+    c.restore();
+
+    h.y += h.vy;
+    h.x += h.vx + Math.sin(h.phase) * 0.4;
+    h.phase += 0.05;
+
+    if (h.y < -30) {
+      h.y = H + 30;
+      h.x = Math.random() * W;
+    }
+  }
+
+  // 🇮🇳 TRICOLOR PETAL
+  function createTricolor() {
+    const colors = ['#FF9933', '#FFFFFF', '#138808'];
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H - H,
+      size: Math.random() * 3 + 1.5,
+      vy: Math.random() * 1.2 + 0.5,
+      vx: Math.random() * 0.8 - 0.4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      o: Math.random() * 0.5 + 0.4,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+  function drawTricolor(c, p, W, H) {
+    c.beginPath();
+    c.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    c.fillStyle = p.color;
+    c.globalAlpha = p.o;
+    c.shadowColor = p.color;
+    c.shadowBlur = 8;
+    c.fill();
+    c.globalAlpha = 1;
+    c.shadowBlur = 0;
+
+    p.y += p.vy;
+    p.x += p.vx + Math.sin(p.phase) * 0.3;
+    p.phase += 0.02;
+
+    if (p.y > H + 10) {
+      p.y = -10;
+      p.x = Math.random() * W;
+    }
+  }
+
+  // 🎆 CONFETTI (New Year)
+  function createConfetti() {
+    const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#FFFFFF', '#FF69B4', '#9B6BFF'];
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H - H,
+      w: Math.random() * 5 + 3,
+      h: Math.random() * 8 + 4,
+      vy: Math.random() * 1.5 + 0.7,
+      vx: Math.random() * 1.2 - 0.6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      angle: Math.random() * Math.PI * 2,
+      spin: Math.random() * 0.1 - 0.05,
+      o: Math.random() * 0.5 + 0.5
+    };
+  }
+  function drawConfetti(c, p, W, H) {
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(p.angle);
+    c.fillStyle = p.color;
+    c.globalAlpha = p.o;
+    c.shadowColor = p.color;
+    c.shadowBlur = 6;
+    c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    c.restore();
+
+    p.y += p.vy;
+    p.x += p.vx;
+    p.angle += p.spin;
+
+    if (p.y > H + 20) {
+      p.y = -20;
+      p.x = Math.random() * W;
+    }
+  }
+
+})();
