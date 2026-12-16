@@ -9,10 +9,15 @@
   /* ---------- 1. DETECT SEASON ---------- */
 
   function getSeason() {
+    // Manual override via URL: ?season=christmas / halloween / valentine / independence / newyear / none
     const params = new URLSearchParams(window.location.search);
     const manual = params.get('season');
     if (manual) return manual.toLowerCase();
 
+    // ഇപ്പോൾ എപ്പോഴും ക്രിസ്മസ് എഫക്ട് കാണിക്കാൻ (നിങ്ങൾ പറഞ്ഞതുപോലെ ഇന്ന് തൊട്ട്)
+    return 'christmas';
+
+    /* --- പിന്നീട് ഓട്ടോമാറ്റിക് ആക്കാൻ ഈ ഭാഗം തിരികെ ചേർക്കുക ---
     const now = new Date();
     const m = now.getMonth() + 1;
     const d = now.getDate();
@@ -24,6 +29,7 @@
     if (m === 10 && d >= 20) return 'halloween';
 
     return 'none';
+    */
   }
 
   const SEASON = getSeason();
