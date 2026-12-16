@@ -65,35 +65,6 @@ background:radial-gradient(ellipse at top,#1a1025 0%,#000 60%);
 z-index:-1
 }
 
-/* CHRISTMAS THEME OVERRIDE */
-body.season-christmas::before{
-background:radial-gradient(ellipse at top,#1f2a1f 0%,#000 60%),
-radial-gradient(ellipse at bottom right,#2a1010 0%,transparent 50%);
-}
-
-body.season-christmas .banner{
-border:1px solid rgba(255,255,255,0.25);
-box-shadow:0 0 20px rgba(200,230,255,0.25),0 0 35px rgba(255,80,80,0.15);
-}
-
-body.season-christmas .link-btn{
-box-shadow:0 0 12px rgba(200,230,255,0.18);
-}
-
-body.season-christmas .profile{
-box-shadow:0 0 35px rgba(200,230,255,0.6),0 0 50px rgba(255,80,80,0.35);
-}
-
-/* SNOW CANVAS */
-#snowCanvas{
-position:fixed;
-inset:0;
-width:100%;
-height:100%;
-pointer-events:none;
-z-index:9998;
-}
-
 /* SPLASH */
 
 .splash{
@@ -249,8 +220,7 @@ height:180px;
 border-radius:20px;
 overflow:hidden;
 margin-bottom:20px;
-border:1px solid rgba(201,161,74,0.15);
-transition:box-shadow 0.6s ease,border-color 0.6s ease
+border:1px solid rgba(201,161,74,0.15)
 }
 
 .banner img{
@@ -401,8 +371,7 @@ box-shadow:0 0 30px rgba(201,161,74,0.5);
 margin-top:-60px;
 z-index:6;
 background:#000;
-object-fit:cover;
-transition:box-shadow 0.6s ease
+object-fit:cover
 }
 
 h1{
@@ -423,25 +392,6 @@ color:#c9a14a;
 font-weight:600;
 text-align:center;
 min-height:22px
-}
-
-/* DAILY QUOTE */
-
-.daily-quote{
-margin-top:12px;
-padding:8px 15px;
-font-family:'Cinzel',serif;
-font-size:13px;
-font-style:italic;
-letter-spacing:0.5px;
-color:#e8c36a;
-text-align:center;
-opacity:0.85;
-text-shadow:0 0 10px rgba(232,195,106,0.45);
-max-width:380px;
-line-height:1.4;
-min-height:20px;
-transition:opacity 0.5s ease
 }
 
 /* SUPPORT VIVID AURA ART */
@@ -571,8 +521,7 @@ font-weight:600;
 font-size:13px;
 text-align:center;
 line-height:1.2;
-min-height:58px;
-transition:box-shadow 0.6s ease
+min-height:58px
 }
 
 .link-btn svg{
@@ -640,9 +589,6 @@ gap:6px
 </head>
 
 <body>
-
-<!-- SNOW CANVAS -->
-<canvas id="snowCanvas"></canvas>
 
 <div class="splash" id="splash">
 <div class="logo">
@@ -774,9 +720,6 @@ r="5"
 
 <div class="tagline" id="innerType"></div>
 
-<!-- DAILY QUOTE -->
-<div class="daily-quote" id="dailyQuote"></div>
-
 <a href="support.html" class="support-button" aria-label="Support VividAuraArt" title="Support VividAuraArt">
 Support VividAuraArt <span class="support-arrow">➜</span>
 </a>
@@ -877,42 +820,6 @@ setTimeout(typeInner,85);
 
 setTimeout(typeInner,3000);
 
-/* DAILY QUOTE */
-
-const quotes = [
-  '"Art is the soul made visible."',
-  '"Imagine. Create. Inspire."',
-  '"Every stroke tells a story."',
-  '"Creativity is intelligence having fun."',
-  '"Art speaks where words are unable to explain."',
-  '"From our imagination to yours."',
-  '"Aura of art, a world of wonder."',
-  '"Dream in colors, create in light."',
-  '"Every canvas is a new universe."',
-  '"Let your imagination paint the world."'
-];
-
-function showDailyQuote(){
-
-const el = document.getElementById('dailyQuote');
-
-if(!el) return;
-
-const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-
-el.style.opacity = 0;
-
-setTimeout(function(){
-el.textContent = randomQuote;
-el.style.opacity = 0.85;
-}, 300);
-
-}
-
-window.addEventListener('load', function(){
-setTimeout(showDailyQuote, 1000);
-});
-
 function harperVibe(el){
 
 if(navigator.vibrate){
@@ -996,92 +903,6 @@ tryStartAura();
 });
 
 </script>
-
-<!-- ============================================ -->
-<!-- CHRISTMAS SEASON ENGINE (Snow Effect)        -->
-<!-- ============================================ -->
-<script>
-(function(){
-
-/* Activate Christmas theme from today */
-document.body.classList.add('season-christmas');
-
-/* Snow canvas */
-const canvas = document.getElementById('snowCanvas');
-if(!canvas) return;
-
-const ctx = canvas.getContext('2d');
-let W = window.innerWidth;
-let H = window.innerHeight;
-
-function resizeCanvas(){
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = W;
-  canvas.height = H;
-}
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-
-const snowflakes = [];
-const SNOW_COUNT = 80;
-
-function createFlake(){
-  return {
-    x: Math.random() * W,
-    y: Math.random() * H - H,
-    r: Math.random() * 2.5 + 1,
-    speedY: Math.random() * 1.2 + 0.4,
-    speedX: Math.random() * 0.8 - 0.4,
-    opacity: Math.random() * 0.5 + 0.4,
-    phase: Math.random() * Math.PI * 2
-  };
-}
-
-for(let i = 0; i < SNOW_COUNT; i++){
-  snowflakes.push(createFlake());
-}
-
-function drawSnow(){
-  ctx.clearRect(0, 0, W, H);
-
-  for(let i = 0; i < snowflakes.length; i++){
-    const f = snowflakes[i];
-
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,' + f.opacity + ')';
-    ctx.fill();
-
-    ctx.shadowColor = 'rgba(200,230,255,0.8)';
-    ctx.shadowBlur = 6;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    f.y += f.speedY;
-    f.x += f.speedX + Math.sin(f.phase) * 0.3;
-    f.phase += 0.01;
-
-    if(f.y > H + 10){
-      f.y = -10;
-      f.x = Math.random() * W;
-    }
-    if(f.x > W + 10) f.x = -10;
-    if(f.x < -10) f.x = W + 10;
-  }
-
-  requestAnimationFrame(drawSnow);
-}
-
-drawSnow();
-
-if(W < 360){
-  snowflakes.length = 50;
-}
-
-})();
-</script>
-
 <!-- VIVID AURA ART - SOFT BUTTON CLICK SOUND -->
 <script>
 (function(){
@@ -1145,5 +966,9 @@ playSoftClick();
 
 })();
 </script>
+
+<!-- SEASON EFFECTS (Christmas, Halloween, Valentine's, Independence, New Year) -->
+<script src="season.js"></script>
+
 </body>
 </html>
