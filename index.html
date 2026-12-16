@@ -46,22 +46,31 @@ body{
 background:#000;color:#fff;font-family:'Inter',sans-serif;min-height:100vh;
 display:flex;flex-direction:column;align-items:center;padding:20px 15px;overflow-x:hidden
 }
+
+/* Normal Aura Background */
 body::before{
 content:'';position:fixed;inset:0;
 background:radial-gradient(ellipse at top,#1a1025 0%,#000 60%);z-index:-1
 }
 
-/* CHRISTMAS THEME OVERRIDE */
+/* CHRISTMAS THEME OVERRIDE - GREEN & RED GLOW */
 body.season-christmas::before{
-background:radial-gradient(ellipse at top,#1f2a1f 0%,#000 60%),
-radial-gradient(ellipse at bottom right,#2a1010 0%,transparent 50%);
+background:
+radial-gradient(ellipse at top,#132a1a 0%,#000 65%),
+radial-gradient(ellipse at bottom right,#3a0d0d 0%,transparent 55%),
+radial-gradient(ellipse at bottom left,#0d2a1a 0%,transparent 50%);
 }
+
 body.season-christmas .banner{
 border:1px solid rgba(255,255,255,0.25);
 box-shadow:0 0 20px rgba(200,230,255,0.25),0 0 35px rgba(255,80,80,0.15);
 }
-body.season-christmas .link-btn{box-shadow:0 0 12px rgba(200,230,255,0.18)}
-body.season-christmas .profile{box-shadow:0 0 35px rgba(200,230,255,0.6),0 0 50px rgba(255,80,80,0.35)}
+body.season-christmas .link-btn{
+box-shadow:0 0 12px rgba(200,230,255,0.18);
+}
+body.season-christmas .profile{
+box-shadow:0 0 35px rgba(200,230,255,0.6),0 0 50px rgba(255,80,80,0.35);
+}
 
 /* SEASON CANVAS */
 #seasonCanvas{
@@ -339,7 +348,7 @@ playSoftClick();
 </script>
 
 <!-- ============================================
-     SEASON EFFECT ENGINE (INLINE - WORKS 100%)
+     SEASON EFFECT ENGINE (INLINE - AUTO DATE)
      ============================================ -->
 <script>
 (function () {
@@ -348,7 +357,28 @@ playSoftClick();
     const params = new URLSearchParams(window.location.search);
     const manual = params.get('season');
     if (manual) return manual.toLowerCase();
-    return 'christmas'; // Always Christmas for now
+
+    const now = new Date();
+    const m = now.getMonth() + 1; // 1-12
+    const d = now.getDate();
+
+    // Christmas: Dec 1 - Dec 31 ONLY
+    if (m === 12) return 'christmas';
+
+    // New Year: Jan 1 - Jan 5
+    if (m === 1 && d <= 5) return 'newyear';
+
+    // Valentine's: Feb 7 - Feb 14
+    if (m === 2 && d >= 7 && d <= 14) return 'valentine';
+
+    // Independence Day: Aug 1 - Aug 15
+    if (m === 8 && d >= 1 && d <= 15) return 'independence';
+
+    // Halloween: Oct 20 - Oct 31
+    if (m === 10 && d >= 20) return 'halloween';
+
+    // Normal days
+    return 'none';
   }
 
   const SEASON = getSeason();
