@@ -487,13 +487,13 @@ box-shadow:
 transform:scale(0.95)
 }
 
-/* Links */
+/* Links - 2 Column Grid */
 
 .links{
 width:100%;
 margin-top:28px;
-display:flex;
-flex-direction:column;
+display:grid;
+grid-template-columns:1fr 1fr;
 gap:12px
 }
 
@@ -502,7 +502,7 @@ width:100%;
 display:flex;
 align-items:center;
 justify-content:center;
-gap:10px;
+gap:8px;
 background:
 linear-gradient(rgba(255,255,255,0.06),rgba(255,255,255,0.06)) padding-box,
 linear-gradient(110deg,#c9a14a,#9b6bff,#d46bff,#c9a14a) border-box;
@@ -511,11 +511,18 @@ background-position:0 0,0% 50%;
 animation:auraBorderFlow 9s ease-in-out infinite;
 border:1px solid transparent;
 color:#e8c36a;
-padding:16px 20px;
+padding:16px 10px;
 border-radius:14px;
 text-decoration:none;
 font-weight:600;
-font-size:14px
+font-size:13px;
+text-align:center;
+line-height:1.2;
+min-height:58px
+}
+
+.link-btn svg{
+flex-shrink:0
 }
 
 @keyframes auraBorderFlow{
@@ -543,7 +550,8 @@ height:22px;
 border-radius:5px;
 display:flex;
 align-items:center;
-justify-content:center
+justify-content:center;
+flex-shrink:0
 }
 
 .icon-box.insta{
@@ -564,6 +572,15 @@ margin-top:25px;
 text-align:center;
 opacity:0.3;
 font-size:11px
+}
+
+/* Mobile small screen adjustment */
+@media (max-width:360px){
+.link-btn{
+font-size:12px;
+padding:14px 6px;
+gap:6px
+}
 }
 </style>
 </head>
@@ -609,8 +626,6 @@ preserveAspectRatio="none"
 xmlns="http://www.w3.org/2000/svg"
 aria-hidden="true">
 
-<!-- Continuous path followed by the single white light -->
-
 <path
 id="auraFullPath"
 d="
@@ -626,8 +641,6 @@ C240 239 225 245 210 250
 fill="none"
 stroke="none"
 />
-
-<!-- One moving white light -->
 
 <circle
 class="aura-moving-light"
@@ -648,11 +661,7 @@ keySplines="0.42 0 0.58 1"
 </animateMotion>
 </circle>
 
-<!-- VIVID AURA SPIRAL AT THE ENDING POINT -->
-
 <g class="aura-spiral">
-
-<!-- Gold spiral ribbon -->
 
 <path
 class="spiral-line spiral-gold"
@@ -666,8 +675,6 @@ C230 194 260 213 264 242
 "
 />
 
-<!-- Violet spiral ribbon -->
-
 <path
 class="spiral-line spiral-violet"
 d="
@@ -680,8 +687,6 @@ C188 198 166 220 169 246
 "
 />
 
-<!-- Magenta spiral ribbon -->
-
 <path
 class="spiral-line spiral-magenta"
 d="
@@ -693,8 +698,6 @@ C214 209 243 218 249 238
 C257 266 231 285 205 278
 "
 />
-
-<!-- Glowing centre -->
 
 <circle
 class="spiral-core"
@@ -716,15 +719,13 @@ r="5"
 
 <a href="support.html" class="support-button" aria-label="Support VividAuraArt" title="Support VividAuraArt">
 Support VividAuraArt <span class="support-arrow">➜</span>
-
 </a>
 
 <div class="links">
 
-<!-- 1. Our Services - FIRST BUTTON -->
-
+<!-- 1. Our Services -->
 <a class="link-btn" href="services.html" onclick="harperVibe(this)">
-<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <rect x="3" y="7" width="18" height="14" rx="2"/>
   <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
 </svg>
@@ -732,25 +733,18 @@ Our Services
 </a>
 
 <!-- 2. PinMe Downloader -->
-
 <a class="link-btn" href="https://pinme.download/" target="_blank" onclick="harperVibe(this)">📌 PinMe Downloader</a>
 
 <!-- 3. Ko-fi -->
-
 <a class="link-btn" href="https://ko-fi.com/vividaura" target="_blank" onclick="harperVibe(this)">☕ Ko-fi</a>
 
 <!-- 4. Gumroad Store -->
-
 <a class="link-btn" href="https://vividartistry1.gumroad.com/" target="_blank" onclick="harperVibe(this)">🛒 Gumroad Store</a>
 
 <!-- 5. VIVIDGIFTS -->
-
-<a class="link-btn" href="gift.html" onclick="harperVibe(this)">
-🎁 𝐕𝐈𝐕𝐈𝐃GIFTS
-</a>
+<a class="link-btn" href="gift.html" onclick="harperVibe(this)">🎁 𝐕𝐈𝐕𝐈𝐃GIFTS</a>
 
 <!-- 6. Pinterest -->
-
 <a class="link-btn" href="https://pin.it/4EIv7oThG" target="_blank" onclick="harperVibe(this)">
 <span class="icon-box pin">
 <svg viewBox="0 0 24 24">
@@ -761,7 +755,6 @@ Pinterest
 </a>
 
 <!-- 7. Instagram -->
-
 <a class="link-btn" href="https://www.instagram.com/vividauraart/" target="_blank" onclick="harperVibe(this)">
 <span class="icon-box insta">
 <svg viewBox="0 0 24 24">
@@ -772,7 +765,6 @@ Inst&#97;gram
 </a>
 
 <!-- 8. Email Us -->
-
 <a class="link-btn" href="mailto:vividauraart@gmail.com" onclick="harperVibe(this)">📧 Email Us</a>
 
 </div>
