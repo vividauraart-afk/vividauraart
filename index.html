@@ -86,12 +86,12 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN (FAST 75%)
+   VIDEO DOOR SPLASH SCREEN (62% SPEED)
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.45s ease,visibility 0s linear 0.45s
+transition:opacity 0.35s ease,visibility 0s linear 0.35s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -306,8 +306,8 @@ if(vid){
   vid.addEventListener('loadedmetadata',function(){
     var dur = vid.duration;
     if(dur && !isNaN(dur)){
-      // FAST: hide at 75% of video duration
-      var targetTime = dur * 0.75;
+      // FAST: hide at 62% of video duration (door open moment)
+      var targetTime = dur * 0.62;
       vid.addEventListener('timeupdate',function(){
         if(vid.currentTime >= targetTime){
           clearTimeout(safety);
