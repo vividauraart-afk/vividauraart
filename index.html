@@ -86,12 +86,12 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN (CLEAN - NO ZOOM)
+   VIDEO DOOR SPLASH SCREEN (NO STUCK)
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.6s ease,visibility 0s linear 0.6s
+transition:opacity 0.5s ease,visibility 0s linear 0.5s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -284,34 +284,46 @@ Inst&#97;gram
 var sp=document.getElementById('splash');
 var vid=document.getElementById('splashVideo');
 var videoStarted=false;
+var hidden=false;
 
 function hideSplash(){
-  if(sp.classList.contains('hide')) return;
+  if(hidden) return;
+  hidden=true;
   sp.classList.add('hide');
   if(typeof startTyping==='function')startTyping();
 }
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
-// Safety timeout
-var t=setTimeout(hideSplash,12000);
+// Safety timeout (if something goes wrong)
+var safety=setTimeout(hideSplash,9000);
 
 // Tap to skip
 sp.addEventListener('click',function(){
-  clearTimeout(t);
+  clearTimeout(safety);
   hideSplash();
 });
 
 if(vid){
-  vid.addEventListener('playing',function(){videoStarted=true;});
-  // When the doors are fully open (around 4.6s), go straight to main page
-  vid.addEventListener('timeupdate',function(){
-    if(vid.currentTime>=4.6){clearTimeout(t);hideSplash();}
+  // Once the video really starts playing, hide it exactly 4.4s later
+  vid.addEventListener('playing',function(){
+    if(videoStarted) return;
+    videoStarted=true;
+    setTimeout(function(){
+      clearTimeout(safety);
+      hideSplash();
+    }, 4400);
   });
-  vid.addEventListener('ended',function(){clearTimeout(t);hideSplash();});
-  vid.addEventListener('error',function(){clearTimeout(t);hideSplash();});
+
+  vid.addEventListener('ended',function(){clearTimeout(safety);hideSplash();});
+  vid.addEventListener('error',function(){clearTimeout(safety);hideSplash();});
+
   var pp=vid.play();
-  if(pp&&pp.catch){pp.catch(function(){clearTimeout(t);hideSplash();});}
-  setTimeout(function(){if(!videoStarted){clearTimeout(t);hideSplash();}},4000);
+  if(pp&&pp.catch){pp.catch(function(){clearTimeout(safety);hideSplash();});}
+
+  // If video hasn't started within 3.5s, skip
+  setTimeout(function(){
+    if(!videoStarted){clearTimeout(safety);hideSplash();}
+  },3500);
 }
 
 const innerText="From Our Imagination to Yours.";
