@@ -86,12 +86,12 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN (TIMED BY DURATION)
+   VIDEO DOOR SPLASH SCREEN (FAST 75%)
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.5s ease,visibility 0s linear 0.5s
+transition:opacity 0.45s ease,visibility 0s linear 0.45s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -294,7 +294,7 @@ function hideSplash(){
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
 // Safety timeout
-var safety=setTimeout(hideSplash,9000);
+var safety=setTimeout(hideSplash,8000);
 
 // Tap to skip
 sp.addEventListener('click',function(){
@@ -303,11 +303,11 @@ sp.addEventListener('click',function(){
 });
 
 if(vid){
-  // When metadata loads, we know exact duration
   vid.addEventListener('loadedmetadata',function(){
     var dur = vid.duration;
     if(dur && !isNaN(dur)){
-      var targetTime = dur - 0.2; // 0.2s before video ends
+      // FAST: hide at 75% of video duration
+      var targetTime = dur * 0.75;
       vid.addEventListener('timeupdate',function(){
         if(vid.currentTime >= targetTime){
           clearTimeout(safety);
