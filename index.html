@@ -86,12 +86,12 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN (62% SPEED)
+   VIDEO DOOR SPLASH SCREEN (7s video - hide at 5.5s)
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.35s ease,visibility 0s linear 0.35s
+transition:opacity 0.3s ease,visibility 0s linear 0.3s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -294,7 +294,7 @@ function hideSplash(){
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
 // Safety timeout
-var safety=setTimeout(hideSplash,8000);
+var safety=setTimeout(hideSplash,9000);
 
 // Tap to skip
 sp.addEventListener('click',function(){
@@ -306,8 +306,8 @@ if(vid){
   vid.addEventListener('loadedmetadata',function(){
     var dur = vid.duration;
     if(dur && !isNaN(dur)){
-      // FAST: hide at 62% of video duration (door open moment)
-      var targetTime = dur * 0.62;
+      // 7s video -> hide at 5.5s (door fully open)
+      var targetTime = Math.min(5.5, dur * 0.85);
       vid.addEventListener('timeupdate',function(){
         if(vid.currentTime >= targetTime){
           clearTimeout(safety);
