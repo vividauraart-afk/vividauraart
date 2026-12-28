@@ -86,7 +86,7 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN (NO STUCK)
+   VIDEO DOOR SPLASH SCREEN (TIMED BY DURATION)
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
@@ -283,7 +283,6 @@ Inst&#97;gram
 <script>
 var sp=document.getElementById('splash');
 var vid=document.getElementById('splashVideo');
-var videoStarted=false;
 var hidden=false;
 
 function hideSplash(){
@@ -294,7 +293,7 @@ function hideSplash(){
 }
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
-// Safety timeout (if something goes wrong)
+// Safety timeout
 var safety=setTimeout(hideSplash,9000);
 
 // Tap to skip
@@ -304,14 +303,18 @@ sp.addEventListener('click',function(){
 });
 
 if(vid){
-  // Once the video really starts playing, hide it exactly 4.4s later
-  vid.addEventListener('playing',function(){
-    if(videoStarted) return;
-    videoStarted=true;
-    setTimeout(function(){
-      clearTimeout(safety);
-      hideSplash();
-    }, 4400);
+  // When metadata loads, we know exact duration
+  vid.addEventListener('loadedmetadata',function(){
+    var dur = vid.duration;
+    if(dur && !isNaN(dur)){
+      var targetTime = dur - 0.2; // 0.2s before video ends
+      vid.addEventListener('timeupdate',function(){
+        if(vid.currentTime >= targetTime){
+          clearTimeout(safety);
+          hideSplash();
+        }
+      });
+    }
   });
 
   vid.addEventListener('ended',function(){clearTimeout(safety);hideSplash();});
@@ -319,13 +322,10 @@ if(vid){
 
   var pp=vid.play();
   if(pp&&pp.catch){pp.catch(function(){clearTimeout(safety);hideSplash();});}
-
-  // If video hasn't started within 3.5s, skip
-  setTimeout(function(){
-    if(!videoStarted){clearTimeout(safety);hideSplash();}
-  },3500);
 }
+</script>
 
+<script>
 const innerText="From Our Imagination to Yours.";
 let ii=0;
 function typeInner(){
