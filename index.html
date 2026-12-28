@@ -86,22 +86,51 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN
+   VIDEO DOOR SPLASH WITH ZOOM-THROUGH
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.7s ease,visibility 0s linear 0.7s
+transition:opacity 0.7s ease,visibility 0s linear 0.7s;
+perspective:1200px;
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Video */
 .splash video{
 position:absolute;inset:0;width:100%;height:100%;
 object-fit:cover;display:block;
-pointer-events:none;user-select:none;-webkit-user-select:none
+pointer-events:none;user-select:none;-webkit-user-select:none;
+transition:transform 1.4s cubic-bezier(0.6,0,0.3,1), opacity 1.2s ease;
+transform-origin:50% 45%;
 }
 @media (min-aspect-ratio:1/1){
 .splash video{object-fit:contain}
+}
+
+/* When zooming: fly into the light */
+.splash.zoom video{
+transform:scale(4.2);
+opacity:0;
+filter:blur(6px) brightness(2.2);
+}
+
+/* White-purple flash overlay for smooth transition */
+.splash .zoom-flash{
+position:absolute;inset:0;pointer-events:none;opacity:0;
+background:radial-gradient(circle at 50% 45%, #fff 0%, #e9d5ff 25%, #a855f7 50%, transparent 80%);
+transition:opacity 0.6s ease;
+z-index:2;
+}
+.splash.zoom .zoom-flash{
+opacity:1;
+animation:flashOut 1.4s ease-out forwards;
+}
+@keyframes flashOut{
+0%{opacity:0}
+30%{opacity:1}
+100%{opacity:0}
 }
 
 /* ============================================
@@ -223,9 +252,10 @@ font-size:13px;text-align:center;line-height:1.2;min-height:58px;transition:box-
 
 <body>
 
-<!-- DOOR SPLASH (VIDEO) -->
+<!-- DOOR SPLASH (VIDEO + ZOOM) -->
 <div class="splash" id="splash">
   <video id="splashVideo" src="splash-door.mp4" poster="splash-poster.jpg" muted playsinline autoplay preload="auto"></video>
+  <div class="zoom-flash"></div>
 </div>
 
 <div class="container">
@@ -281,31 +311,47 @@ Inst&#97;gram
 
 <script>
 var sp=document.getElementById('splash');
+var vid=document.getElementById('splashVideo');
+var videoStarted=false;
+var zoomed=false;
+
 function hideSplash(){
   if(sp.classList.contains('hide')) return;
   sp.classList.add('hide');
-  setTimeout(function(){if(typeof startTyping==='function')startTyping();},300);
+  if(typeof startTyping==='function')startTyping();
 }
+
+/* Zoom Through Effect: adds .zoom class, waits for animation, then hides */
+function zoomThrough(){
+  if(zoomed) return;
+  zoomed=true;
+  sp.classList.add('zoom');
+  // after zoom animation (~1.4s), hide splash
+  setTimeout(hideSplash, 1400);
+}
+
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
-// Video splash: hide when the doors have opened and the realm is visible
-var vid=document.getElementById('splashVideo');
-var videoStarted=false;
-var t=setTimeout(hideSplash,12000);   // safety net
-function endSplash(){clearTimeout(t);hideSplash();}
+// Safety net if video never loads
+var t=setTimeout(zoomThrough,12000);
 
-// Tap to skip
-sp.addEventListener('click',endSplash);
+// Tap to skip -> zoom and close
+sp.addEventListener('click',function(){
+  clearTimeout(t);
+  zoomThrough();
+});
 
 if(vid){
   vid.addEventListener('playing',function(){videoStarted=true;});
-  vid.addEventListener('timeupdate',function(){if(vid.currentTime>=4.8)endSplash();});
-  vid.addEventListener('ended',endSplash);
-  vid.addEventListener('error',endSplash);
+  // When door is open & light fills frame -> start zoom
+  vid.addEventListener('timeupdate',function(){
+    if(vid.currentTime>=4.6) zoomThrough();
+  });
+  vid.addEventListener('ended',zoomThrough);
+  vid.addEventListener('error',zoomThrough);
   var pp=vid.play();
-  if(pp&&pp.catch){pp.catch(endSplash);}
-  // if the video has not started within 4s (slow network), skip the splash
-  setTimeout(function(){if(!videoStarted)endSplash();},4000);
+  if(pp&&pp.catch){pp.catch(zoomThrough);}
+  setTimeout(function(){if(!videoStarted)zoomThrough();},4000);
 }
 
 const innerText="From Our Imagination to Yours.";
