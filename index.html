@@ -86,196 +86,22 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   SLOW 3D DOOR SPLASH SCREEN
+   VIDEO DOOR SPLASH SCREEN
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-perspective:1500px;
 transition:opacity 0.7s ease,visibility 0s linear 0.7s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-
-/* Magical Realm Behind Doors */
-.inner-realm{
-position:absolute;inset:0;
-background:
-  radial-gradient(ellipse at 50% 25%, #ffffff 0%, #e9d5ff 8%, #c084fc 22%, #7c3aed 45%, #3b0764 70%, #0a0118 100%);
-opacity:0;
-animation:realmGlow 6.5s ease-out 0.5s forwards;
-display:flex;align-items:center;justify-content:center;
-overflow:hidden;
+.splash video{
+position:absolute;inset:0;width:100%;height:100%;
+object-fit:cover;display:block;
+pointer-events:none;user-select:none;-webkit-user-select:none
 }
-@keyframes realmGlow{
-0%{opacity:0;filter:brightness(0.2)}
-25%{opacity:0.35;filter:brightness(0.6)}
-50%{opacity:0.75;filter:brightness(1.1)}
-75%{opacity:1;filter:brightness(1.5)}
-100%{opacity:1;filter:brightness(1.7)}
-}
-
-/* Golden arch/pillars hint */
-.golden-frame{
-position:absolute;inset:4% 6%;
-border:2px solid rgba(232,195,106,0.55);
-border-radius: 200px 200px 20px 20px;
-box-shadow:
-  inset 0 0 40px rgba(232,195,106,0.35),
-  0 0 25px rgba(232,195,106,0.4);
-pointer-events:none;
-z-index:2;
-opacity:0;
-animation:frameAppear 2s ease-out 2.2s forwards;
-}
-@keyframes frameAppear{to{opacity:1}}
-
-/* Light rays from top-center */
-.light-rays{
-position:absolute;
-left:50%;top:-10%;
-width:200vmax;height:200vmax;
-transform:translate(-50%,0);
-background:repeating-conic-gradient(
-  from 0deg at 50% 30%,
-  rgba(255,255,255,0.5) 0deg 1.5deg,
-  transparent 1.5deg 8deg
-);
--webkit-mask-image:radial-gradient(ellipse at 50% 30%, #000 0%, transparent 55%);
-mask-image:radial-gradient(ellipse at 50% 30%, #000 0%, transparent 55%);
-opacity:0;
-mix-blend-mode:screen;
-animation:raysRotate 10s linear infinite, raysFadeIn 3s ease-out 2s forwards;
-}
-@keyframes raysRotate{
-to{transform:translate(-50%,0) rotate(360deg)}
-}
-@keyframes raysFadeIn{
-0%{opacity:0}
-40%{opacity:0.85}
-100%{opacity:0.65}
-}
-
-/* Cloud puffs (CSS only) */
-.clouds{
-position:absolute;inset:0;overflow:hidden;pointer-events:none;
-opacity:0;
-animation:cloudsAppear 3s ease-out 2.2s forwards;
-}
-@keyframes cloudsAppear{to{opacity:1}}
-
-.cloud{
-position:absolute;
-border-radius:50%;
-background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.95), rgba(216,180,254,0.7) 40%, rgba(124,58,237,0.25) 70%, transparent 80%);
-filter:blur(22px);
-animation:cloudFloat 9s ease-in-out infinite alternate;
-}
-.cloud.c1{width:280px;height:170px;left:0%;bottom:8%}
-.cloud.c2{width:320px;height:190px;right:-2%;bottom:4%;animation-delay:-2s}
-.cloud.c3{width:240px;height:150px;left:32%;bottom:0%;animation-delay:-4s}
-.cloud.c4{width:220px;height:140px;left:10%;bottom:28%;animation-delay:-1s;opacity:0.75}
-.cloud.c5{width:260px;height:160px;right:8%;bottom:32%;animation-delay:-3s;opacity:0.75}
-.cloud.c6{width:180px;height:120px;left:45%;bottom:45%;animation-delay:-2.5s;opacity:0.6}
-@keyframes cloudFloat{
-0%{transform:translateX(0) translateY(0) scale(1)}
-100%{transform:translateX(14px) translateY(-12px) scale(1.08)}
-}
-
-/* Door container */
-.door-wrap{
-position:absolute;inset:0;
-display:flex;
-transform-style:preserve-3d;
-perspective:1500px;
-opacity:0;
-animation:doorFadeIn 1s ease-out 0.1s forwards;
-}
-@keyframes doorFadeIn{
-from{opacity:0;transform:scale(1.05)}
-to{opacity:1;transform:scale(1)}
-}
-
-.door{
-position:relative;
-width:50%;height:100%;
-overflow:hidden;
-will-change:transform;
-backface-visibility:hidden;
-transform-style:preserve-3d;
-box-shadow:0 0 50px rgba(0,0,0,0.95);
-}
-.door img{
-width:100%;height:100%;object-fit:cover;display:block;
-pointer-events:none;user-select:none;
-}
-.door-left img{object-position:right center}
-.door-right img{object-position:left center}
-
-/* SLOW 3D swing open (3.2s) */
-.door-left{
-transform-origin:left center;
-animation:doorSwingLeft 3.2s cubic-bezier(.45,0,.15,1) 1.8s forwards
-}
-.door-right{
-transform-origin:right center;
-animation:doorSwingRight 3.2s cubic-bezier(.45,0,.15,1) 1.8s forwards
-}
-@keyframes doorSwingLeft{
-0%{transform:rotateY(0deg)}
-100%{transform:rotateY(-110deg)}
-}
-@keyframes doorSwingRight{
-0%{transform:rotateY(0deg)}
-100%{transform:rotateY(110deg)}
-}
-
-/* Center light crack */
-.door-crack{
-position:absolute;top:0;bottom:0;left:50%;
-width:3px;transform:translateX(-50%);
-background:linear-gradient(180deg,#fff,#e9d5ff,#a855f7,#fff);
-box-shadow:0 0 20px #fff,0 0 50px #a855f7,0 0 90px #7c3aed;
-opacity:0;z-index:5;pointer-events:none;
-animation:crackGrow 1.4s ease-out 0.9s forwards, crackFade 0.6s ease-out 2s forwards;
-}
-@keyframes crackGrow{
-0%{opacity:0;width:2px}
-40%{opacity:1;width:8px}
-100%{opacity:1;width:18px}
-}
-@keyframes crackFade{to{opacity:0}}
-
-/* Flash when doors open */
-.door-flash{
-position:absolute;inset:0;pointer-events:none;opacity:0;
-background:radial-gradient(circle at center,#fff 0%,#e9d5ff 20%,#a855f7 45%,transparent 75%);
-mix-blend-mode:screen;
-animation:doorFlash 1.4s ease-out 3.2s forwards;
-}
-@keyframes doorFlash{
-0%{opacity:0;transform:scale(0.8)}
-30%{opacity:1;transform:scale(1.05)}
-100%{opacity:0;transform:scale(1.3)}
-}
-
-/* Sparkles */
-.sparkles{
-position:absolute;inset:0;pointer-events:none;opacity:0;
-animation:sparklesAppear 1.5s ease-out 2.5s forwards;
-}
-@keyframes sparklesAppear{to{opacity:1}}
-.sparkle{
-position:absolute;
-width:4px;height:4px;border-radius:50%;
-background:#fff;
-box-shadow:0 0 10px #e9d5ff,0 0 20px #a855f7;
-animation:sparkleFloat 4.5s linear infinite;
-}
-@keyframes sparkleFloat{
-0%{transform:translateY(0) scale(1);opacity:0}
-20%{opacity:1}
-100%{transform:translateY(-150px) scale(0.2);opacity:0}
+@media (min-aspect-ratio:1/1){
+.splash video{object-fit:contain}
 }
 
 /* ============================================
@@ -397,36 +223,9 @@ font-size:13px;text-align:center;line-height:1.2;min-height:58px;transition:box-
 
 <body>
 
-<!-- DOOR SPLASH -->
+<!-- DOOR SPLASH (VIDEO) -->
 <div class="splash" id="splash">
-  <!-- Inner glowing realm behind doors -->
-  <div class="inner-realm">
-    <div class="light-rays"></div>
-    <div class="golden-frame"></div>
-    <div class="clouds">
-      <div class="cloud c1"></div>
-      <div class="cloud c2"></div>
-      <div class="cloud c3"></div>
-      <div class="cloud c4"></div>
-      <div class="cloud c5"></div>
-      <div class="cloud c6"></div>
-    </div>
-  </div>
-
-  <!-- Doors -->
-  <div class="door-wrap">
-    <div class="door door-left">
-      <img src="door-left.webp" alt="">
-    </div>
-    <div class="door door-right">
-      <img src="door-right.webp" alt="">
-    </div>
-    <div class="door-crack"></div>
-  </div>
-
-  <!-- Flash & sparkles -->
-  <div class="door-flash"></div>
-  <div class="sparkles" id="sparkles"></div>
+  <video id="splashVideo" src="splash-door.mp4" poster="splash-poster.jpg" muted playsinline autoplay preload="auto"></video>
 </div>
 
 <div class="container">
@@ -485,32 +284,29 @@ var sp=document.getElementById('splash');
 function hideSplash(){
   if(sp.classList.contains('hide')) return;
   sp.classList.add('hide');
+  setTimeout(function(){if(typeof startTyping==='function')startTyping();},300);
 }
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
-// Auto-hide after 6.5s (slow reveal)
-var t=setTimeout(hideSplash,6500);
+// Video splash: hide when the doors have opened and the realm is visible
+var vid=document.getElementById('splashVideo');
+var videoStarted=false;
+var t=setTimeout(hideSplash,12000);   // safety net
+function endSplash(){clearTimeout(t);hideSplash();}
 
 // Tap to skip
-sp.addEventListener('click',function(){
-  clearTimeout(t);
-  hideSplash();
-});
+sp.addEventListener('click',endSplash);
 
-// Generate sparkles
-(function(){
-  const box=document.getElementById('sparkles');
-  if(!box) return;
-  for(let i=0;i<40;i++){
-    const s=document.createElement('div');
-    s.className='sparkle';
-    s.style.left=(Math.random()*100)+'%';
-    s.style.bottom=(Math.random()*50)+'%';
-    s.style.animationDelay=(Math.random()*4.5)+'s';
-    s.style.animationDuration=(3.5+Math.random()*3.5)+'s';
-    box.appendChild(s);
-  }
-})();
+if(vid){
+  vid.addEventListener('playing',function(){videoStarted=true;});
+  vid.addEventListener('timeupdate',function(){if(vid.currentTime>=6.6)endSplash();});
+  vid.addEventListener('ended',endSplash);
+  vid.addEventListener('error',endSplash);
+  var pp=vid.play();
+  if(pp&&pp.catch){pp.catch(endSplash);}
+  // if the video has not started within 4s (slow network), skip the splash
+  setTimeout(function(){if(!videoStarted)endSplash();},4000);
+}
 
 const innerText="From Our Imagination to Yours.";
 let ii=0;
@@ -521,7 +317,9 @@ function typeInner(){
     setTimeout(typeInner,85);
   }
 }
-setTimeout(typeInner,6500);
+let typingStarted=false;
+function startTyping(){if(typingStarted)return;typingStarted=true;typeInner();}
+if(document.documentElement.classList.contains('seen')){setTimeout(startTyping,400);}
 
 function harperVibe(el){
   if(navigator.vibrate){navigator.vibrate([30,20,30]);}
