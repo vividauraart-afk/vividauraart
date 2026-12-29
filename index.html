@@ -86,65 +86,55 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN + SOUND + WARP
+   VIDEO DOOR SPLASH + SOUND + WARP ENTRY
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.35s ease,visibility 0s linear 0.35s
+transition:opacity 0.45s ease,visibility 0s linear 0.45s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 
 .splash video{
 position:absolute;inset:0;width:100%;height:100%;
-object-fit:cover;display:block;
-z-index:1;
+object-fit:cover;display:block;z-index:1;
+transform-origin:50% 44%;will-change:transform,filter;
 pointer-events:none;user-select:none;-webkit-user-select:none
 }
 @media (min-aspect-ratio:1/1){
 .splash video{object-fit:contain}
 }
 
-/* ============================================
-   WARP LIGHT STREAKS (OPTION 3 - FIXED Z-INDEX)
-   ============================================ */
+/* WARP: light streaks rush out of the doorway */
 .warp{
-position:absolute;inset:-30%;
-pointer-events:none;z-index:10;
-opacity:0;
-background:repeating-conic-gradient(
-  from 0deg at 50% 50%,
-  rgba(255,255,255,0.95) 0deg 1.5deg,
-  transparent 1.5deg 8deg
-);
--webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 5%, #000 25%, transparent 75%);
-mask-image:radial-gradient(circle at 50% 50%, transparent 5%, #000 25%, transparent 75%);
-transform:scale(0.3);
+position:absolute;inset:-40%;z-index:10;pointer-events:none;
+opacity:0;transform:scale(0.25);
+background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0.95) 0 0.45deg,transparent 0.45deg 3.2deg);
+-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 5%,#000 30%,#000 60%,transparent 85%);
+mask-image:radial-gradient(circle at 50% 50%,transparent 5%,#000 30%,#000 60%,transparent 85%)
+}
+.warp-flash{
+position:absolute;inset:0;z-index:11;pointer-events:none;opacity:0;
+background:radial-gradient(circle at 50% 44%,#fff 0%,#f1e4ff 30%,#a855f7 75%)
+}
+.splash.warping video{
+transition:transform 1.2s cubic-bezier(.55,0,.95,.35),filter 1.2s ease-in;
+transform:scale(2.4);filter:brightness(1.7) blur(1.5px)
 }
 .splash.warping .warp{
-opacity:1;
-animation:warpZoom 1.2s cubic-bezier(0.2,0,0.2,1) forwards;
-}
-@keyframes warpZoom{
-0%{transform:scale(0.3) rotate(0deg);opacity:0}
-15%{opacity:1}
-100%{transform:scale(3.2) rotate(20deg);opacity:0}
-}
-
-/* WARP WHITE-PURPLE FLASH */
-.warp-flash{
-position:absolute;inset:0;pointer-events:none;z-index:11;
-opacity:0;
-background:radial-gradient(circle at 50% 50%, #ffffff 0%, #e9d5ff 25%, #a855f7 50%, transparent 78%);
+transition:transform 1.2s cubic-bezier(.45,0,.9,.5),opacity .25s ease-out;
+opacity:1;transform:scale(3.4)
 }
 .splash.warping .warp-flash{
-animation:warpFlash 1.2s ease-out forwards;
+transition:opacity .4s ease-in .85s;opacity:1
 }
-@keyframes warpFlash{
-0%{opacity:0}
-20%{opacity:0.9}
-100%{opacity:0}
+
+/* the page arrives out of the light */
+.arrive .container{animation:arrive 1.1s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes arrive{
+from{opacity:0;transform:scale(1.22);filter:blur(8px)}
+to{opacity:1;transform:scale(1);filter:blur(0)}
 }
 
 /* SOUND BUTTON */
@@ -348,7 +338,8 @@ var vid=document.getElementById('splashVideo');
 var soundBtn=document.getElementById('soundBtn');
 var videoStarted=false;
 var hidden=false;
-var warped=false;
+var finished=false;
+var stallT=null;
 
 function hideSplash(){
   if(hidden) return;
@@ -358,53 +349,70 @@ function hideSplash(){
 }
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
-// Safety timeout
-var t=setTimeout(endSplash,12000);
-
-// WARP effect before hiding (1.2s full animation)
-function warpAndHide(){
-  if(warped) return;
-  warped=true;
-  sp.classList.add('warping');
-  setTimeout(hideSplash, 1200);
-}
-
-function endSplash(){
-  if(warped) return;
-  clearTimeout(t);
-  warpAndHide();
-  // fade sound out quickly, then stop video
+function fadeAudioAndStop(){
   var fv=setInterval(function(){
     if(!vid||vid.volume<=0.1){clearInterval(fv);try{vid.pause();}catch(e){}return;}
     vid.volume=Math.max(0,vid.volume-0.12);
   },60);
 }
 
-// Tap anywhere to skip (except sound button)
+// withWarp=true : doors are open -> rush into the light, page arrives
+// withWarp=false: skip / error / slow network -> quick fade
+function endSplash(withWarp){
+  if(finished) return;
+  finished=true;
+  clearTimeout(t);
+  clearTimeout(stallT);
+  if(soundBtn){soundBtn.style.display='none';}
+  if(withWarp){
+    sp.classList.add('warping');
+    setTimeout(function(){
+      document.documentElement.classList.add('arrive');
+      hideSplash();
+    },950);
+    // let the video's own whoosh finish, then stop it
+    setTimeout(function(){try{vid.pause();}catch(e){}},2200);
+  }else{
+    hideSplash();
+    fadeAudioAndStop();
+  }
+}
+function warpEnd(){endSplash(true);}
+function quickEnd(){endSplash(false);}
+
+// safety net
+var t=setTimeout(quickEnd,9000);
+
+// Tap anywhere to skip (except the sound button)
 sp.addEventListener('click',function(e){
   if(e.target===soundBtn) return;
-  endSplash();
+  if(finished){hideSplash();}else{quickEnd();}
 });
 
 if(vid){
-  vid.addEventListener('playing',function(){videoStarted=true;});
-
-  // 7s video -> warp at 5.3s (door fully open moment)
-  vid.addEventListener('timeupdate',function(){
-    if(vid.currentTime>=5.3) endSplash();
+  vid.addEventListener('playing',function(){videoStarted=true;clearTimeout(stallT);});
+  // if the video stalls (slow network) do not leave the visitor staring at a frozen frame
+  vid.addEventListener('waiting',function(){
+    if(finished) return;
+    clearTimeout(stallT);
+    stallT=setTimeout(quickEnd,2000);
   });
 
-  vid.addEventListener('ended',endSplash);
-  vid.addEventListener('error',endSplash);
+  // doors are fully open at about 4s -> warp into the page
+  vid.addEventListener('timeupdate',function(){
+    if(vid.currentTime>=4.05) warpEnd();
+  });
+  vid.addEventListener('ended',quickEnd);
+  vid.addEventListener('error',quickEnd);
 
-  // Try with sound first; if browser blocks, mute & show button
+  // Try with sound first; if the browser blocks it, play muted and show the button
   vid.muted=false;
   var pp=vid.play();
   if(pp&&pp.catch){
     pp.catch(function(){
       vid.muted=true;
       var p2=vid.play();
-      if(p2&&p2.catch){p2.catch(endSplash);}
+      if(p2&&p2.catch){p2.catch(quickEnd);}
       if(soundBtn){soundBtn.style.display='block';}
     });
   }
@@ -418,12 +426,10 @@ if(vid){
     });
   }
 
-  // If video hasn't started within 4s, skip
-  setTimeout(function(){if(!videoStarted)endSplash();},4000);
+  // If the video has not started within 4s, skip the splash
+  setTimeout(function(){if(!videoStarted)quickEnd();},4000);
 }
-</script>
 
-<script>
 const innerText="From Our Imagination to Yours.";
 let ii=0;
 function typeInner(){
@@ -463,7 +469,7 @@ function tryStartAura(){
 }
 
 sp.addEventListener('transitionend',function(e){
-  if(e.propertyName==='opacity'){auraSplashFinished=true;tryStartAura();}
+  if(e.target===sp && e.propertyName==='opacity'){auraSplashFinished=true;tryStartAura();}
 });
 
 window.addEventListener('load',function(){
