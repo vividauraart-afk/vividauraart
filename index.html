@@ -91,7 +91,7 @@ pointer-events:none;z-index:9998
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
 background:#05010a;
-transition:opacity 0.3s ease,visibility 0s linear 0.3s
+transition:opacity 0.35s ease,visibility 0s linear 0.35s
 }
 .seen .splash{display:none}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -99,59 +99,58 @@ transition:opacity 0.3s ease,visibility 0s linear 0.3s
 .splash video{
 position:absolute;inset:0;width:100%;height:100%;
 object-fit:cover;display:block;
+z-index:1;
 pointer-events:none;user-select:none;-webkit-user-select:none
 }
 @media (min-aspect-ratio:1/1){
 .splash video{object-fit:contain}
 }
 
-/* WARP LIGHT STREAKS (Option 3) */
+/* ============================================
+   WARP LIGHT STREAKS (OPTION 3 - FIXED Z-INDEX)
+   ============================================ */
 .warp{
-position:absolute;inset:-20%;
-pointer-events:none;z-index:4;
+position:absolute;inset:-30%;
+pointer-events:none;z-index:10;
 opacity:0;
-background:
-  repeating-conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(255,255,255,0.85) 0deg 1.2deg,
-    transparent 1.2deg 7deg
-  );
--webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 8%, #000 30%, transparent 70%);
-mask-image:radial-gradient(circle at 50% 50%, transparent 8%, #000 30%, transparent 70%);
-mix-blend-mode:screen;
-transform:scale(0.4);
-transition:opacity 0.2s ease;
+background:repeating-conic-gradient(
+  from 0deg at 50% 50%,
+  rgba(255,255,255,0.95) 0deg 1.5deg,
+  transparent 1.5deg 8deg
+);
+-webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 5%, #000 25%, transparent 75%);
+mask-image:radial-gradient(circle at 50% 50%, transparent 5%, #000 25%, transparent 75%);
+transform:scale(0.3);
 }
 .splash.warping .warp{
 opacity:1;
-animation:warpZoom 0.9s cubic-bezier(0.3,0,0.2,1) forwards;
+animation:warpZoom 1.2s cubic-bezier(0.2,0,0.2,1) forwards;
 }
 @keyframes warpZoom{
-0%{transform:scale(0.4) rotate(0deg);opacity:0}
-20%{opacity:1}
-100%{transform:scale(2.6) rotate(14deg);opacity:0}
+0%{transform:scale(0.3) rotate(0deg);opacity:0}
+15%{opacity:1}
+100%{transform:scale(3.2) rotate(20deg);opacity:0}
 }
 
-/* WARP WHITE FLASH */
+/* WARP WHITE-PURPLE FLASH */
 .warp-flash{
-position:absolute;inset:0;pointer-events:none;z-index:5;
+position:absolute;inset:0;pointer-events:none;z-index:11;
 opacity:0;
 background:radial-gradient(circle at 50% 50%, #ffffff 0%, #e9d5ff 25%, #a855f7 50%, transparent 78%);
-mix-blend-mode:screen;
 }
 .splash.warping .warp-flash{
-animation:warpFlash 0.9s ease-out forwards;
+animation:warpFlash 1.2s ease-out forwards;
 }
 @keyframes warpFlash{
 0%{opacity:0}
-25%{opacity:0.95}
+20%{opacity:0.9}
 100%{opacity:0}
 }
 
 /* SOUND BUTTON */
 .sound-btn{
 position:absolute;left:50%;bottom:max(34px,6vh);transform:translateX(-50%);
-display:none;z-index:6;
+display:none;z-index:12;
 padding:11px 22px;border-radius:50px;
 border:1.5px solid rgba(232,195,106,0.8);
 background:rgba(10,1,24,0.55);
@@ -362,12 +361,12 @@ try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 // Safety timeout
 var t=setTimeout(endSplash,12000);
 
-// WARP effect before hiding
+// WARP effect before hiding (1.2s full animation)
 function warpAndHide(){
   if(warped) return;
   warped=true;
   sp.classList.add('warping');
-  setTimeout(hideSplash, 850);
+  setTimeout(hideSplash, 1200);
 }
 
 function endSplash(){
