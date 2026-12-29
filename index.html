@@ -86,7 +86,7 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH SCREEN (7s video - hide at 5.5s)
+   VIDEO DOOR SPLASH SCREEN + SOUND + WARP
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
@@ -103,6 +103,66 @@ pointer-events:none;user-select:none;-webkit-user-select:none
 }
 @media (min-aspect-ratio:1/1){
 .splash video{object-fit:contain}
+}
+
+/* WARP LIGHT STREAKS (Option 3) */
+.warp{
+position:absolute;inset:-20%;
+pointer-events:none;z-index:4;
+opacity:0;
+background:
+  repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255,255,255,0.85) 0deg 1.2deg,
+    transparent 1.2deg 7deg
+  );
+-webkit-mask-image:radial-gradient(circle at 50% 50%, transparent 8%, #000 30%, transparent 70%);
+mask-image:radial-gradient(circle at 50% 50%, transparent 8%, #000 30%, transparent 70%);
+mix-blend-mode:screen;
+transform:scale(0.4);
+transition:opacity 0.2s ease;
+}
+.splash.warping .warp{
+opacity:1;
+animation:warpZoom 0.9s cubic-bezier(0.3,0,0.2,1) forwards;
+}
+@keyframes warpZoom{
+0%{transform:scale(0.4) rotate(0deg);opacity:0}
+20%{opacity:1}
+100%{transform:scale(2.6) rotate(14deg);opacity:0}
+}
+
+/* WARP WHITE FLASH */
+.warp-flash{
+position:absolute;inset:0;pointer-events:none;z-index:5;
+opacity:0;
+background:radial-gradient(circle at 50% 50%, #ffffff 0%, #e9d5ff 25%, #a855f7 50%, transparent 78%);
+mix-blend-mode:screen;
+}
+.splash.warping .warp-flash{
+animation:warpFlash 0.9s ease-out forwards;
+}
+@keyframes warpFlash{
+0%{opacity:0}
+25%{opacity:0.95}
+100%{opacity:0}
+}
+
+/* SOUND BUTTON */
+.sound-btn{
+position:absolute;left:50%;bottom:max(34px,6vh);transform:translateX(-50%);
+display:none;z-index:6;
+padding:11px 22px;border-radius:50px;
+border:1.5px solid rgba(232,195,106,0.8);
+background:rgba(10,1,24,0.55);
+color:#f6dd96;font-family:'Cinzel',serif;font-size:12px;font-weight:700;letter-spacing:2px;
+box-shadow:0 0 16px rgba(155,107,255,0.45);
+-webkit-tap-highlight-color:transparent;
+animation:soundPulse 1.6s ease-in-out infinite
+}
+@keyframes soundPulse{
+0%,100%{box-shadow:0 0 10px rgba(155,107,255,0.35)}
+50%{box-shadow:0 0 22px rgba(212,107,255,0.8)}
 }
 
 /* ============================================
@@ -224,9 +284,12 @@ font-size:13px;text-align:center;line-height:1.2;min-height:58px;transition:box-
 
 <body>
 
-<!-- DOOR SPLASH (VIDEO) -->
+<!-- DOOR SPLASH (VIDEO + SOUND + WARP) -->
 <div class="splash" id="splash">
-  <video id="splashVideo" src="splash-door.mp4" poster="splash-poster.jpg" muted playsinline autoplay preload="auto"></video>
+  <video id="splashVideo" src="splash-door.mp4" poster="splash-poster.jpg" playsinline autoplay preload="auto"></video>
+  <div class="warp"></div>
+  <div class="warp-flash"></div>
+  <button id="soundBtn" class="sound-btn" type="button" aria-label="Turn sound on">🔊 TAP FOR SOUND</button>
 </div>
 
 <div class="container">
@@ -283,7 +346,10 @@ Inst&#97;gram
 <script>
 var sp=document.getElementById('splash');
 var vid=document.getElementById('splashVideo');
+var soundBtn=document.getElementById('soundBtn');
+var videoStarted=false;
 var hidden=false;
+var warped=false;
 
 function hideSplash(){
   if(hidden) return;
@@ -294,34 +360,67 @@ function hideSplash(){
 try{sessionStorage.setItem('vaaSplash','1');}catch(e){}
 
 // Safety timeout
-var safety=setTimeout(hideSplash,9000);
+var t=setTimeout(endSplash,12000);
 
-// Tap to skip
-sp.addEventListener('click',function(){
-  clearTimeout(safety);
-  hideSplash();
+// WARP effect before hiding
+function warpAndHide(){
+  if(warped) return;
+  warped=true;
+  sp.classList.add('warping');
+  setTimeout(hideSplash, 850);
+}
+
+function endSplash(){
+  if(warped) return;
+  clearTimeout(t);
+  warpAndHide();
+  // fade sound out quickly, then stop video
+  var fv=setInterval(function(){
+    if(!vid||vid.volume<=0.1){clearInterval(fv);try{vid.pause();}catch(e){}return;}
+    vid.volume=Math.max(0,vid.volume-0.12);
+  },60);
+}
+
+// Tap anywhere to skip (except sound button)
+sp.addEventListener('click',function(e){
+  if(e.target===soundBtn) return;
+  endSplash();
 });
 
 if(vid){
-  vid.addEventListener('loadedmetadata',function(){
-    var dur = vid.duration;
-    if(dur && !isNaN(dur)){
-      // 7s video -> hide at 5.5s (door fully open)
-      var targetTime = Math.min(5.5, dur * 0.85);
-      vid.addEventListener('timeupdate',function(){
-        if(vid.currentTime >= targetTime){
-          clearTimeout(safety);
-          hideSplash();
-        }
-      });
-    }
+  vid.addEventListener('playing',function(){videoStarted=true;});
+
+  // 7s video -> warp at 5.3s (door fully open moment)
+  vid.addEventListener('timeupdate',function(){
+    if(vid.currentTime>=5.3) endSplash();
   });
 
-  vid.addEventListener('ended',function(){clearTimeout(safety);hideSplash();});
-  vid.addEventListener('error',function(){clearTimeout(safety);hideSplash();});
+  vid.addEventListener('ended',endSplash);
+  vid.addEventListener('error',endSplash);
 
+  // Try with sound first; if browser blocks, mute & show button
+  vid.muted=false;
   var pp=vid.play();
-  if(pp&&pp.catch){pp.catch(function(){clearTimeout(safety);hideSplash();});}
+  if(pp&&pp.catch){
+    pp.catch(function(){
+      vid.muted=true;
+      var p2=vid.play();
+      if(p2&&p2.catch){p2.catch(endSplash);}
+      if(soundBtn){soundBtn.style.display='block';}
+    });
+  }
+
+  if(soundBtn){
+    soundBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      vid.muted=false;
+      vid.volume=1;
+      soundBtn.style.display='none';
+    });
+  }
+
+  // If video hasn't started within 4s, skip
+  setTimeout(function(){if(!videoStarted)endSplash();},4000);
 }
 </script>
 
