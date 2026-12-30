@@ -86,7 +86,7 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH + SOUND + WARP
+   VIDEO DOOR SPLASH + SOUND + ENTER ENTRY
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
@@ -106,32 +106,22 @@ pointer-events:none;user-select:none;-webkit-user-select:none
 .splash video{object-fit:contain}
 }
 
-/* WARP: light streaks rush out of the doorway */
-.warp{
-position:absolute;inset:-40%;z-index:10;pointer-events:none;
-opacity:0;transform:scale(0.25);
-background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0.95) 0 0.45deg,transparent 0.45deg 3.2deg);
--webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 5%,#000 30%,#000 60%,transparent 85%);
-mask-image:radial-gradient(circle at 50% 50%,transparent 5%,#000 30%,#000 60%,transparent 85%)
-}
-.warp-flash{
+/* ENTER: the camera walks through the open doors into the light */
+.enter-flash{
 position:absolute;inset:0;z-index:11;pointer-events:none;opacity:0;
-background:radial-gradient(circle at 50% 44%,#fff 0%,#f1e4ff 30%,#a855f7 75%)
+background:radial-gradient(circle at 50% 50%,#fff 0%,#f1e4ff 32%,#b57cf5 78%)
 }
-.splash.warping video{
-transition:transform 0.85s cubic-bezier(.55,0,.95,.35),filter 0.85s ease-in;
-transform:scale(2.4);filter:brightness(1.7) blur(1.5px)
+.splash.entering video{
+transform-origin:50% 50%;
+transition:transform 1.7s cubic-bezier(.4,0,.85,.45),filter 1.7s ease-in;
+transform:scale(3.8);filter:brightness(1.9) saturate(.85)
 }
-.splash.warping .warp{
-transition:transform 0.85s cubic-bezier(.45,0,.9,.5),opacity 0.2s ease-out;
-opacity:1;transform:scale(3.4)
-}
-.splash.warping .warp-flash{
-transition:opacity 0.3s ease-in 0.55s;opacity:1
+.splash.entering .enter-flash{
+transition:opacity 0.5s ease-in 1.15s;opacity:1
 }
 
 /* the page arrives out of the light */
-.arrive .container{animation:arrive 0.9s cubic-bezier(.2,.7,.2,1) backwards}
+.arrive .container{animation:arrive 1.1s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes arrive{
 from{opacity:0;transform:scale(1.22);filter:blur(8px)}
 to{opacity:1;transform:scale(1);filter:blur(0)}
@@ -273,11 +263,10 @@ font-size:13px;text-align:center;line-height:1.2;min-height:58px;transition:box-
 
 <body>
 
-<!-- DOOR SPLASH (VIDEO + SOUND + WARP) -->
+<!-- DOOR SPLASH (VIDEO + SOUND + ENTER) -->
 <div class="splash" id="splash">
   <video id="splashVideo" src="splash-door.mp4" poster="splash-poster.jpg" playsinline autoplay preload="auto"></video>
-  <div class="warp"></div>
-  <div class="warp-flash"></div>
+  <div class="enter-flash"></div>
   <button id="soundBtn" class="sound-btn" type="button" aria-label="Turn sound on">🔊 TAP FOR SOUND</button>
 </div>
 
@@ -356,7 +345,7 @@ function fadeAudioAndStop(){
   },60);
 }
 
-// withWarp=true : doors open -> warp, then page arrives
+// withWarp=true : doors open -> walk into the light, then page arrives
 // withWarp=false: skip / error -> quick fade
 function endSplash(withWarp){
   if(finished) return;
@@ -364,15 +353,13 @@ function endSplash(withWarp){
   clearTimeout(t);
   clearTimeout(stallT);
   if(soundBtn){soundBtn.style.display='none';}
-
   if(withWarp){
-    sp.classList.add('warping');
-    // keep the video playing during the warp so nothing looks frozen
+    sp.classList.add('entering');
     setTimeout(function(){
       document.documentElement.classList.add('arrive');
       hideSplash();
-    },850);
-    setTimeout(function(){try{vid.pause();}catch(e){}},2000);
+    },1500);
+    setTimeout(function(){try{vid.pause();}catch(e){}},2600);
   }else{
     hideSplash();
     fadeAudioAndStop();
@@ -399,9 +386,9 @@ if(vid){
     stallT=setTimeout(quickEnd,2000);
   });
 
-  // doors are fully open at about 4s -> warp into the page
+  // doors are fully open at about 4s -> walk through them into the light
   vid.addEventListener('timeupdate',function(){
-    if(vid.currentTime>=4.05) warpEnd();
+    if(vid.currentTime>=3.95) warpEnd();
   });
   vid.addEventListener('ended',quickEnd);
   vid.addEventListener('error',quickEnd);
