@@ -86,7 +86,7 @@ pointer-events:none;z-index:9998
 }
 
 /* ============================================
-   VIDEO DOOR SPLASH + SOUND + WARP (FIXED)
+   VIDEO DOOR SPLASH + SOUND + WARP
    ============================================ */
 .splash{
 position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
@@ -367,12 +367,12 @@ function endSplash(withWarp){
 
   if(withWarp){
     sp.classList.add('warping');
-    // pause video immediately to avoid lingering frame
-    try{vid.pause();}catch(e){}
+    // keep the video playing during the warp so nothing looks frozen
     setTimeout(function(){
       document.documentElement.classList.add('arrive');
       hideSplash();
     },850);
+    setTimeout(function(){try{vid.pause();}catch(e){}},2000);
   }else{
     hideSplash();
     fadeAudioAndStop();
@@ -399,9 +399,9 @@ if(vid){
     stallT=setTimeout(quickEnd,2000);
   });
 
-  // doors are fully open around 4.9s -> warp into the page
+  // doors are fully open at about 4s -> warp into the page
   vid.addEventListener('timeupdate',function(){
-    if(vid.currentTime>=4.9) warpEnd();
+    if(vid.currentTime>=4.05) warpEnd();
   });
   vid.addEventListener('ended',quickEnd);
   vid.addEventListener('error',quickEnd);
